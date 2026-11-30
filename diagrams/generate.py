@@ -362,7 +362,7 @@ d.save("dbt-cicd.drawio")
 d = D("Airflow-based workflow platform")
 d.text(30, 20, 1000, 30, "5 · Airflow-based workflow platform — many ways in, one runtime", 18, "#111111", True, "left")
 d.text(30, 50, 1240, 18, "Workflows arrive as code, as specs or from dbt; "
-       "the platform layer gives every DAG the same policy, resources, secrets, alerts and lineage", 11, "#555555", False, "left")
+       "the platform layer gives every DAG the same policy, secrets, alerts and lineage", 11, "#555555", False, "left")
 WP = 210
 AX, BX = 30, 290
 C1, C2 = 555, 790
@@ -385,8 +385,8 @@ ctrl = d.node(C1, 113, "Control plane", "Scheduler · DAG processor\nTriggerer �
 kx = d.node(C2, rows[0] + 7, "Kubernetes executor", "one pod per task\nisolation for heavy tasks", "plain", w=WP, h=70, icon="k8s")
 cel = d.node(C2, rows[1] + 7, "Celery workers", "always warm · autoscaled\nno pod start for short tasks", "plain", w=WP, h=70)
 d.group(C1 - 7, 300, C2 + WP + 7 - (C1 - 7), 280, "Platform layer — every DAG gets it", "plain")
-pol = d.node(C1, 340, "Cluster policy", "executor by task kind · pools\ntimeouts · failure callbacks", "orch", w=WP, h=70, icon="airflow")
-plc = d.node(C2, 340, "Resource policy", "CPU · memory per task\nset from measured usage", "orch", w=WP, h=70, icon="airflow")
+pol = d.node(C1, 340, "Cluster policy", "timeouts · tags\nfailure callbacks", "orch", w=WP, h=70, icon="airflow")
+plc = d.node(C2, 340, "Pools", "concurrency limits\nper source", "plain", w=WP, h=70)
 sec = d.node(C1, 430, "Secrets", "external secret store\nconnections · variables", "plain", w=WP, h=70, icon="aws")
 xcl = d.node(C2, 430, "XCom & task logs", "both on object storage\nstreaming log reader", "plain", w=WP, h=70, icon="aws")
 ops = d.node(C1, 520, "Shared operators", "hooks · operators · helpers\nshipped with the DAGs", "plain", w=WP, h=70)
@@ -415,7 +415,7 @@ OW = (DX + WP - 30 - 60) / 4
 obs = [
     ("SSO · RBAC", "roles from identity groups", None),
     ("Alerts", "task failures · data test warnings", "slack"),
-    ("Task metrics", "memory · CPU · queue wait per task", None),
+    ("Metrics", "scheduler · task states → Prometheus", None),
     ("Lineage", "Assets → metadata catalog", "om"),
 ]
 for i, (t, sub, ic) in enumerate(obs):

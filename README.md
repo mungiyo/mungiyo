@@ -75,7 +75,6 @@ The numbers on the diagram match the sections below.
 
 - Workflows come in three ways: hand-written DAGs merged to one repo, specs that a UI or service writes to object storage (one DAG per spec), and dbt DAG files rendered from the manifest.
 - Every DAG gets the same platform layer without asking: a cluster policy (timeouts, tags, pools, failure callbacks), shared operators, secrets from an external store, and XCom and task logs on object storage.
-- Where a task runs is not written in the DAG. The cluster policy picks the executor by task kind: sensors that release their worker while waiting go to always-warm Celery workers, and operators that launch a pod or a child process get a pod of their own. Resources are measured, not guessed: each task reports its own memory and CPU, an hourly pipeline turns the peaks into per-task requests, and the scheduler's `task_instance_mutation_hook` applies them. Dedicated node-hours fell by 20%, and tasks on warm workers wait a median of 0.33 s to start (27 s for tasks that get a pod).
 - Delivery stays split. The platform image is versioned and promoted per environment through GitOps and ArgoCD; DAGs are pulled by a git-sync sidecar in every pod and are live in about a minute.
 - Tables are Airflow Assets, so DAGs schedule on data and their lineage flows into the metadata catalog.
 - Related: [apache/airflow#73517](https://github.com/apache/airflow/pull/73517) — the streaming S3 task-log reader
