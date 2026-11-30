@@ -42,11 +42,12 @@
 </details>
 
 <details>
-<summary><b>3 · feach</b> — 피처 스토어: 파이프라인이 쓰고, API 하나로 읽는다</summary>
+<summary><b>3 · 유저 피처 플랫폼 (feach)</b> — 대량 추출은 mart 에서, 단건 조회는 API 하나로</summary>
 <br>
 
-![feach 피처 스토어](diagrams/feach.svg)
+![유저 피처 플랫폼](diagrams/feach.svg)
 
+- CRM 은 유저 속성을 두 가지 방식으로 읽습니다. 세그먼트 대상 추출은 Lakehouse 의 dbt mart 를 직접 스캔하고, 발송 직전 확인과 이벤트 트리거 판정은 온라인 스토어에서 유저 한 명을 수 ms 안에 조회합니다. 속성 정의는 mart 한 곳에 두어 두 경로가 같은 값을 봅니다.
 - 배치 피처: Airflow operator 가 dbt mart 의 Delta 두 버전을 비교해 바뀐 행만 온라인 스토어에 upsert 합니다.
 - 실시간 피처: 세션 클러스터 하나에서 도는 Flink 잡들이 CDC · 이벤트 토픽을 읽어 upsert 합니다. 계산 없는 테이블 복제는 Kafka Connect JDBC sink 가 맡습니다.
 - feach 자체는 계약을 보관하고 조회를 서빙할 뿐 데이터를 옮기지 않습니다. 그래서 모든 테이블의 writer 는 정확히 하나입니다.
@@ -74,7 +75,7 @@
 
 - 워크플로는 세 갈래로 들어옵니다: 한 레포에 머지되는 직접 작성한 DAG, UI 나 서비스가 오브젝트 스토리지에 쓰는 스펙(스펙마다 DAG 하나), manifest 로 그려지는 dbt DAG 파일.
 - 모든 DAG 은 따로 요청하지 않아도 같은 플랫폼 계층을 받습니다: cluster policy(timeout · 태그 · pool · 실패 콜백), 공용 operator, 외부 저장소의 시크릿, 오브젝트 스토리지에 쌓이는 XCom 과 태스크 로그.
-- 태스크가 어디서 돌지는 DAG 에 적지 않습니다. 태스크가 자신의 메모리 · CPU · 대기 시간을 보고하고, 배치 정책이 그 실측값으로 리소스를 정하며 태스크마다 파드를 띄울지 상주 Celery worker 로 보낼지를 고릅니다.
+- 태스크가 어디서 돌지는 DAG 에 적지 않습니다. 태스크가 자신의 메모리 · CPU · 대기 시간을 보고하고, 배치 정책이 그 실측값으로 리소스를 정하며 태스크마다 파드를 띄울지 상주 Celery worker 로 보낼지를 고릅니다. 정책은 스케줄러의 `task_instance_mutation_hook` 에서 적용합니다. 전용 노드 가동 시간이 20% 줄었고, 상주 worker 로 옮긴 태스크의 대기 중앙값은 0.33초입니다(파드로 도는 태스크는 27초).
 - 배포 경로는 둘로 나뉩니다. 플랫폼 이미지는 버전을 붙여 GitOps · ArgoCD 로 환경마다 승격하고, DAG 은 파드마다 붙은 git-sync sidecar 가 당겨 와 약 1분 안에 반영됩니다.
 - 테이블이 Airflow Asset 이라서 DAG 은 데이터를 기준으로 스케줄되고, 계보는 메타데이터 카탈로그로 흘러갑니다.
 - 관련 기여: [apache/airflow#73517](https://github.com/apache/airflow/pull/73517) — S3 태스크 로그 스트리밍 리더
