@@ -47,7 +47,7 @@ The numbers on the diagram match the sections below.
 
 ![User feature platform](diagrams/feach.svg)
 
-- CRM reads user attributes in two ways. Segment extraction scans the dbt mart in the lakehouse directly; send-time checks and event-trigger decisions look up one user in the online store within a few milliseconds. The attributes are defined once, in the mart, so both paths see the same values.
+- CRM reads user attributes in two ways. Segment extraction scans the dbt mart in the lakehouse directly; send-time checks and event-trigger decisions look up one user in the online store within a few milliseconds. The attributes are defined once, in the mart, so both paths see the same values. When lookups moved here from the earlier ClickHouse setup, production latency went from a p50 of 53 ms to 3 ms (p95 96 → 27 ms) at about 50,000 lookups a day.
 - Batch features: an Airflow operator diffs two Delta versions of the dbt mart and upserts only the changed rows into the online store.
 - Real-time features: Flink jobs on one session cluster upsert from CDC and event topics; plain table copies go through a Kafka Connect JDBC sink.
 - feach itself holds contracts and serves lookups. It never moves data, so every table has exactly one writer.
