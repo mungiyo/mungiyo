@@ -1,4 +1,4 @@
-# 장성태 (mungiyo)
+# Seongtae Jang (mungiyo)
 
 **Data Engineer** — I build and run data platforms: CDC and batch ingestion into a Databricks lakehouse, workflows on Airflow, and feature serving on top.
 
