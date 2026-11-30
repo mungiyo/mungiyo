@@ -2,7 +2,7 @@
 
 **Data Engineer** — 데이터 플랫폼을 만들고 운영합니다. CDC 와 배치 수집으로 Databricks Lakehouse 를 채우고, Airflow 로 워크플로를 돌리고, 그 위에서 피처를 서빙합니다.
 
-## 만든 것
+## What I build
 
 ![데이터 플랫폼 개요](diagrams/overview.svg)
 
@@ -91,7 +91,7 @@
 - **Serving** — feature store on PostgreSQL, dashboards
 - **Platform** — Kubernetes, ArgoCD, Terraform, OpenMetadata
 
-## 오픈소스 기여
+## Open Source Contributions
 
-- [apache/airflow#73517](https://github.com/apache/airflow/pull/73517) — S3 원격 태스크 로그를 스트리밍으로 읽기 (최대 힙 1,169 → 30 MiB)
-- [astronomer/astronomer-cosmos#2815](https://github.com/astronomer/astronomer-cosmos/pull/2815) — dbt partial-parse 캐시를 원자적으로 쓰기
+- [apache/airflow#73517](https://github.com/apache/airflow/pull/73517) — Stream S3 remote task logs (peak heap 1,169 → 30 MiB)
+- [astronomer/astronomer-cosmos#2815](https://github.com/astronomer/astronomer-cosmos/pull/2815) — Atomic writes for the dbt partial-parse cache
