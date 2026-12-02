@@ -42,10 +42,10 @@ The numbers on the diagram match the sections below.
 </details>
 
 <details>
-<summary><b>3 · Feature platform (feach)</b> — bulk reads from the mart, single lookups from one API</summary>
+<summary><b>3 · Feature store platform (feach)</b> — bulk reads from the mart, single lookups from one API</summary>
 <br>
 
-![Feature platform](diagrams/feach.svg)
+![Feature store platform](diagrams/feach.svg)
 
 - CRM reads user attributes in two ways. Segment extraction scans the dbt mart in the lakehouse directly; send-time checks and event-trigger decisions look up one user in the online store within a few milliseconds. The attributes are defined once, in the mart, so both paths see the same values. When lookups moved here from the earlier ClickHouse setup, production latency went from a p50 of 53 ms to 3 ms (p95 96 → 27 ms) at about 50,000 lookups a day.
 - Batch features: an Airflow operator diffs two Delta versions of the dbt mart and upserts only the changed rows into the online store.

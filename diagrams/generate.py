@@ -284,8 +284,8 @@ obs = d.node(30 + 2 * (TW + 20), 590, "Observability", "run log · check results
 d.save("ingestion.drawio")
 
 # ---------------------------------------------------------------- 3. feach
-d = D("Feature platform")
-d.text(30, 20, 800, 30, "3 · Feature platform (feach) — bulk reads from the mart, single lookups from one API", 18, "#111111", True, "left")
+d = D("Feature store platform")
+d.text(30, 20, 800, 30, "3 · Feature store platform (feach) — bulk reads from the mart, single lookups from one API", 18, "#111111", True, "left")
 XF = [30, 262, 510, 776, 1008]
 mart = d.node(XF[0], 100, "dbt feature mart", "Databricks · hourly", "lake", icon="dbt")
 sync = d.node(XF[1], 100, "Airflow batch sync", "diff two Delta versions\n→ upsert changed rows", "orch", h=70, icon="airflow")
