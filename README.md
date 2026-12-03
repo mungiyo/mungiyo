@@ -1,6 +1,6 @@
 # Seongtae Jang (mungiyo)
 
-**Data Engineer** — I build and run data platforms: CDC and batch ingestion into a Databricks lakehouse, workflows on Airflow, and feature serving on top.
+**Data Engineer.** I build and run data platforms: CDC and batch ingestion into a Databricks lakehouse, workflows on Airflow, and feature serving on top.
 
 ## What I build
 
@@ -9,7 +9,7 @@
 The numbers on the diagram match the sections below.
 
 <details>
-<summary><b>1 · CDC pipeline</b> — Kafka straight into the lakehouse, no landing layer</summary>
+<summary><b>1 · CDC pipeline</b>: Kafka straight into the lakehouse, no landing layer</summary>
 <br>
 
 ![CDC pipeline](diagrams/cdc-pipeline.svg)
@@ -21,28 +21,28 @@ The numbers on the diagram match the sections below.
 </details>
 
 <details>
-<summary><b>2 · Lakehouse on Databricks</b> — one copy of the data, several engines</summary>
+<summary><b>2 · Lakehouse on Databricks</b>: one copy of the data, several engines</summary>
 <br>
 
 ![Lakehouse on Databricks](diagrams/lakehouse.svg)
 
-- **Storage** — Delta and Iceberg tables in Unity Catalog, with the files on S3. Delta is the default; Iceberg is used where an engine outside Databricks writes the table. Data moves through three layers: Raw (Bronze → Silver) → Core → Mart.
-- **Compute** — the tables are shared, the engine is chosen per step. Open-source Spark on Kubernetes merges CDC, Kafka Connect sinks events, Databricks jobs run Auto Loader, and a SQL warehouse builds dbt models and answers queries.
-- **Processing** — CDC is merged by key every 10 minutes, events are appended, and batch sources are published only after they pass checks. dbt then builds staging → core → mart, with tests and source freshness gating every run.
-- **Serving** — marts feed dashboards and ad-hoc SQL, a feature store that syncs only changed rows to an online store, and scheduled exports. Access is granted by layer and managed as Terraform.
+- **Storage**: Delta and Iceberg tables in Unity Catalog, with the files on S3. Delta is the default; Iceberg is used where an engine outside Databricks writes the table. Data moves through three layers: Raw (Bronze → Silver) → Core → Mart.
+- **Compute**: the tables are shared, the engine is chosen per step. Open-source Spark on Kubernetes merges CDC, Kafka Connect sinks events, Databricks jobs run Auto Loader, and a SQL warehouse builds dbt models and answers queries.
+- **Processing**: CDC is merged by key every 10 minutes, events are appended, and batch sources are published only after they pass checks. dbt then builds staging → core → mart, with tests and source freshness gating every run.
+- **Serving**: marts feed dashboards and ad-hoc SQL, a feature store that syncs only changed rows to an online store, and scheduled exports. Access is granted by layer and managed as Terraform.
 
-**Ingestion** — every batch source lands the same way.
+**Ingestion**: every batch source lands the same way.
 
 ![Lakehouse ingestion](diagrams/ingestion.svg)
 
-- Every non-CDC source — 3rd-party APIs, files, external storage — goes through the same pipeline: S3 landing → Bronze → Validate → Silver. Adding a source is a new instance of it, not new code.
+- Every non-CDC source (3rd-party APIs, files, external storage) goes through the same pipeline: S3 landing → Bronze → Validate → Silver. Adding a source is a new instance of it, not new code.
 - Landing files are never overwritten and Bronze keeps every column as STRING, so Silver can always be rebuilt from what was received.
-- Write-Audit-Publish: each batch is typed, deduplicated and checked in a stage table first. Only a passing batch is published — a range replace by default, or a key MERGE inside a transaction. A failing batch is quarantined and Silver is left untouched.
+- Write-Audit-Publish: each batch is typed, deduplicated and checked in a stage table first. Only a passing batch is published, as a range replace by default or a key MERGE inside a transaction. A failing batch is quarantined and Silver is left untouched.
 
 </details>
 
 <details>
-<summary><b>3 · Feature store (feach)</b> — bulk reads from the mart, single lookups from one API</summary>
+<summary><b>3 · Feature store (feach)</b>: bulk reads from the mart, single lookups from one API</summary>
 <br>
 
 ![Feature store](diagrams/feach.svg)
@@ -55,20 +55,20 @@ The numbers on the diagram match the sections below.
 </details>
 
 <details>
-<summary><b>4 · dbt CI/CD</b> — one commit SHA names both the image and the DAG graph</summary>
+<summary><b>4 · dbt CI/CD</b>: one commit SHA names both the image and the DAG graph</summary>
 <br>
 
 ![dbt CI/CD](diagrams/dbt-cicd.svg)
 
 - Pull requests build only modified models into a throwaway schema, deferring everything else to production.
-- A merge bakes the project into an image, publishes its manifest, then flips a pointer — in that order, so the pointer never names something that is not there.
+- A merge bakes the project into an image, publishes its manifest, then flips a pointer, in that order, so the pointer never names something that is not there.
 - Airflow renders the DAG from that manifest and runs dbt from that image, so the graph and the code cannot drift.
 - Related: [astronomer/astronomer-cosmos#2815](https://github.com/astronomer/astronomer-cosmos/pull/2815)
 
 </details>
 
 <details>
-<summary><b>5 · Airflow-based workflow platform</b> — many ways in, one runtime</summary>
+<summary><b>5 · Airflow-based workflow platform</b>: many ways in, one runtime</summary>
 <br>
 
 ![Airflow-based workflow platform](diagrams/workflow-platform.svg)
@@ -77,20 +77,20 @@ The numbers on the diagram match the sections below.
 - Every DAG gets the same platform layer without asking: a cluster policy (timeouts, tags, pools, failure callbacks), shared operators, secrets from an external store, and XCom and task logs on object storage.
 - Delivery stays split. The platform image is versioned and promoted per environment through GitOps and ArgoCD; DAGs are pulled by a git-sync sidecar in every pod and are live in about a minute.
 - Tables are Airflow Assets, so DAGs schedule on data and their lineage flows into the metadata catalog.
-- Related: [apache/airflow#73517](https://github.com/apache/airflow/pull/73517) — the streaming S3 task-log reader
+- Related: [apache/airflow#73517](https://github.com/apache/airflow/pull/73517): the streaming S3 task-log reader
 
 </details>
 
 ## Tech Stack
 
-- **Ingestion** — Debezium CDC on Kafka Connect, custom SMTs, Iceberg sink
-- **Processing** — Spark (Spark Connect on Kubernetes), Flink, dbt
-- **Orchestration** — Airflow 3 on Kubernetes, dbt on Cosmos
-- **Lakehouse** — Databricks (Delta, Iceberg, Unity Catalog), SQL warehouse, Auto Loader
-- **Serving** — feature store on PostgreSQL, dashboards
-- **Platform** — Kubernetes, ArgoCD, Terraform, OpenMetadata
+- **Ingestion**: Debezium CDC on Kafka Connect, custom SMTs, Iceberg sink
+- **Processing**: Spark (Spark Connect on Kubernetes), Flink, dbt
+- **Orchestration**: Airflow 3 on Kubernetes, dbt on Cosmos
+- **Lakehouse**: Databricks (Delta, Iceberg, Unity Catalog), SQL warehouse, Auto Loader
+- **Serving**: feature store on PostgreSQL, dashboards
+- **Platform**: Kubernetes, ArgoCD, Terraform, OpenMetadata
 
 ## Open Source Contributions
 
-- [apache/airflow#73517](https://github.com/apache/airflow/pull/73517) — Stream S3 remote task logs (peak heap 1,169 → 30 MiB)
-- [astronomer/astronomer-cosmos#2815](https://github.com/astronomer/astronomer-cosmos/pull/2815) — Atomic writes for the dbt partial-parse cache
+- [apache/airflow#73517](https://github.com/apache/airflow/pull/73517): Stream S3 remote task logs (peak heap 1,169 → 30 MiB)
+- [astronomer/astronomer-cosmos#2815](https://github.com/astronomer/astronomer-cosmos/pull/2815): Atomic writes for the dbt partial-parse cache
