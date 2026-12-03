@@ -143,7 +143,7 @@ H = W / 2
 
 # ---------------------------------------------------------------- overview
 d = D("Data platform overview")
-d.text(30, 20, 700, 30, "Data platform — from service databases to serving", 18, "#111111", True, "left")
+d.text(30, 20, 700, 30, "Data platform: from service databases to serving", 18, "#111111", True, "left")
 for x, t in zip(X, ["Sources", "Capture", "Land · Stream", "Process", "Lakehouse", "Serve"]):
     d.text(x, 62, W, 20, t.upper(), 10, "#888888", True)
 # batch ingestion row
@@ -200,7 +200,7 @@ d.save("overview.drawio")
 
 # ---------------------------------------------------------------- 1. CDC
 d = D("CDC pipeline")
-d.text(30, 20, 800, 30, "1 · CDC pipeline — Kafka straight into the lakehouse, no landing layer", 18, "#111111", True, "left")
+d.text(30, 20, 800, 30, "1 · CDC pipeline: Kafka straight into the lakehouse, no landing layer", 18, "#111111", True, "left")
 portal = d.node(X[1], 80, "Self-service portal", "trigger a re-snapshot", "plain")
 dag = d.node(X[3], 80, "Airflow DAG", "every 10 min", "orch", icon="airflow")
 db = d.node(X[0], 220, "Source DBs", "Postgres · MySQL · DocDB\nWAL / binlog", "src", h=70, icon="postgres")
@@ -226,7 +226,7 @@ d.save("cdc-pipeline.drawio")
 
 # ---------------------------------------------------------------- 2. Ingestion pipeline
 d = D("Ingestion pipeline")
-d.text(30, 20, 900, 30, "2 · Lakehouse ingestion — every batch source lands the same way", 18, "#111111", True, "left")
+d.text(30, 20, 900, 30, "2 · Lakehouse ingestion: every batch source lands the same way", 18, "#111111", True, "left")
 d.text(30, 50, 1000, 18, "Write-Audit-Publish: only batches that pass validation reach Silver · one source = one pipeline instance",
        11, "#555555", False, "left")
 WI, SI = 196, 262
@@ -245,14 +245,14 @@ n_src = d.note(XI[0], NY, WI, NH, [
                        "• 3rd-party system API", "• External storage (GCS)"])])
 n_s3 = d.note(XI[1], NY, WI, NH, [
     ("Path", ["s3://<bucket>/landing/", "  <source>/<schema>/<table>/", "  dt=YYYY-MM-DD/"]),
-    ("Rules", ["• Original format, as received", "• Never overwritten — the", "  source for replays",
+    ("Rules", ["• Original format, as received", "• Never overwritten: the", "  source for replays",
                "• Retention by lifecycle rules", "• Read via UC external location"])])
 n_brz = d.note(XI[2], NY, WI, NH, [
-    ("Load", ["• Auto Loader (cloudFiles)", "• New files only, checkpointed", "• Every column as STRING —",
+    ("Load", ["• Auto Loader (cloudFiles)", "• New files only, checkpointed", "• Every column as STRING,",
               "  no type inference"]),
     ("Meta columns", ["• _ingested_at · _source_file", "• _batch_id"])])
 n_stg = d.note(XI[3], NY, WI, NH, [
-    ("Prepare — this batch only", ["• Cast STRING → target types", "• Standardise column names",
+    ("Prepare (this batch only)", ["• Cast STRING → target types", "• Standardise column names",
                                     "• Keep latest row per grain"]),
     ("Checks", ["• Schema: casts, expected cols", "• Unique: one row per grain", "• Not null: PK, required cols",
                 "• Row count: Bronze vs stage"]),
@@ -275,9 +275,9 @@ d.edge(n_slv, down, dashed=True, ex=B, en=T, color="#82b366")
 GX1 = XI[4] + WI
 TW = (GX1 - 30 - 40) / 3
 d.group(16, 556, GX1 - 2, 100, "Shared by every pipeline instance", "plain")
-orch = d.node(30, 590, "Orchestration — Airflow", "one DAG per source: land → bronze → validate → silver",
+orch = d.node(30, 590, "Orchestration: Airflow", "one DAG per source: land → bronze → validate → silver",
               "orch", w=TW, h=52, icon="airflow")
-gov = d.node(30 + TW + 20, 590, "Governance — Unity Catalog", "permissions · lineage · raw_<source>__<schema>",
+gov = d.node(30 + TW + 20, 590, "Governance: Unity Catalog", "permissions · lineage · raw_<source>__<schema>",
              "lake", w=TW, h=52, icon="databricks")
 obs = d.node(30 + 2 * (TW + 20), 590, "Observability", "run log · check results · Slack on failure",
              "plain", w=TW, h=52, icon="slack")
@@ -285,7 +285,7 @@ d.save("ingestion.drawio")
 
 # ---------------------------------------------------------------- 3. feach
 d = D("Feature store")
-d.text(30, 20, 800, 30, "3 · Feature store (feach) — bulk reads from the mart, single lookups from one API", 18, "#111111", True, "left")
+d.text(30, 20, 800, 30, "3 · Feature store (feach): bulk reads from the mart, single lookups from one API", 18, "#111111", True, "left")
 XF = [30, 262, 510, 776, 1008]
 mart = d.node(XF[0], 100, "dbt feature mart", "Databricks · hourly", "lake", icon="dbt")
 sync = d.node(XF[1], 100, "Airflow batch sync", "diff two Delta versions\n→ upsert changed rows", "orch", h=70, icon="airflow")
@@ -316,7 +316,7 @@ d.save("feach.drawio")
 
 # ---------------------------------------------------------------- 3. dbt CI/CD
 d = D("dbt CI/CD")
-d.text(30, 20, 900, 30, "4 · dbt CI/CD — one commit SHA names both the image and the DAG graph", 18, "#111111", True, "left")
+d.text(30, 20, 900, 30, "4 · dbt CI/CD: one commit SHA names both the image and the DAG graph", 18, "#111111", True, "left")
 XC = [50 + STEP * i for i in range(5)]
 GW = XC[4] + W + 20 - 30
 d.group(30, 70, GW, 130, "Pull request", "ci")
@@ -354,7 +354,7 @@ d.save("dbt-cicd.drawio")
 
 # ---------------------------------------------------------------- 5. Workflow platform
 d = D("Airflow-based workflow platform")
-d.text(30, 20, 1000, 30, "5 · Airflow-based workflow platform — many ways in, one runtime", 18, "#111111", True, "left")
+d.text(30, 20, 1000, 30, "5 · Airflow-based workflow platform: many ways in, one runtime", 18, "#111111", True, "left")
 d.text(30, 50, 1240, 18, "Workflows arrive as code, as specs or from dbt; "
        "the platform layer gives every DAG the same policy, secrets, alerts and lineage", 11, "#555555", False, "left")
 WP = 210
@@ -378,7 +378,7 @@ ctrl = d.node(C1, 113, "Control plane", "Scheduler · DAG processor\nTriggerer �
               "orch", w=WP, h=165, icon="airflow")
 kx = d.node(C2, rows[0] + 7, "Kubernetes executor", "one pod per task\nisolation for heavy tasks", "plain", w=WP, h=70, icon="k8s")
 cel = d.node(C2, rows[1] + 7, "Celery workers", "always warm · autoscaled\nno pod start for short tasks", "plain", w=WP, h=70)
-d.group(C1 - 7, 300, C2 + WP + 7 - (C1 - 7), 280, "Platform layer — every DAG gets it", "plain")
+d.group(C1 - 7, 300, C2 + WP + 7 - (C1 - 7), 280, "Platform layer: every DAG gets it", "plain")
 pol = d.node(C1, 340, "Cluster policy", "timeouts · tags\nfailure callbacks", "orch", w=WP, h=70, icon="airflow")
 plc = d.node(C2, 340, "Pools", "concurrency limits\nper source", "plain", w=WP, h=70)
 sec = d.node(C1, 430, "Secrets", "external secret store\nconnections · variables", "plain", w=WP, h=70, icon="aws")
@@ -418,12 +418,12 @@ d.save("workflow-platform.drawio")
 
 # ---------------------------------------------------------------- 2. Lakehouse
 d = D("Lakehouse on Databricks")
-d.text(30, 20, 1000, 30, "2 · Lakehouse on Databricks — one copy of the data, several engines", 18, "#111111", True, "left")
+d.text(30, 20, 1000, 30, "2 · Lakehouse on Databricks: one copy of the data, several engines", 18, "#111111", True, "left")
 d.text(30, 50, 1240, 18, "Open table formats on object storage, governed by Unity Catalog · "
        "each step runs on the engine that fits it", 11, "#555555", False, "left")
 GB = 418
 d.group(XI[0] - 14, 84, WI + 28, GB - 84, "Ingest", "ingest")
-d.group(XI[1] - 14, 84, XI[3] + WI + 28 - XI[1], GB - 84, "Storage — Delta · Iceberg tables in Unity Catalog, files on S3", "lake")
+d.group(XI[1] - 14, 84, XI[3] + WI + 28 - XI[1], GB - 84, "Storage: Delta · Iceberg tables in Unity Catalog, files on S3", "lake")
 d.group(XI[4] - 14, 84, WI + 28, GB - 84, "Serve", "serve")
 RY = [129, 229, 329]
 cdc = d.node(XI[0], RY[0], "CDC", "Kafka → Spark MERGE\nservice DB replicas", "ingest", w=WI, h=70, icon="kafka")
@@ -436,7 +436,7 @@ NY2, NH2 = 212, 190
 d.note(XI[1], NY2, WI, NH2, [
     ("How it is written", ["• CDC: MERGE by key every 10 min", "• Events: append-only commits", "• Batch: stage → check → publish",
                            "  (Write-Audit-Publish)"]),
-    ("Rules", ["• Bronze stays private —", "  only Silver is granted", "• Schema changes are applied", "  by the job and announced"])])
+    ("Rules", ["• Bronze stays private;", "  only Silver is granted", "• Schema changes are applied", "  by the job and announced"])])
 d.note(XI[2], NY2, WI, NH2, [
     ("Modelling", ["• staging: rename · cast · clean", "• core: Kimball facts and", "  dimensions, shared by all marts"]),
     ("Runs", ["• One image per commit runs dbt", "• Tests and source freshness", "  gate every run",
@@ -457,7 +457,7 @@ d.edge(mart, feat, ex=(1, 0.72), en=L, pts=[(XI[4] - 30, RY[0] + 43), (XI[4] - 3
 d.edge(mart, expo, ex=(1, 0.92), en=L, pts=[(XI[4] - 40, RY[0] + 57), (XI[4] - 40, RY[2] + 28)])
 GX1 = XI[4] + WI
 QW = (GX1 - 30 - 60) / 4
-d.group(16, 438, GX1 - 2, 100, "Compute engines — the same tables, the engine that fits the step", "proc")
+d.group(16, 438, GX1 - 2, 100, "Compute engines: the same tables, the engine that fits the step", "proc")
 eng = [
     ("Spark on Kubernetes", "CDC merge · snapshots\nopen-source Spark, Spark Connect", "spark"),
     ("Kafka Connect", "event sink\nno cluster to schedule", "kafka"),
@@ -468,10 +468,10 @@ for i, (t, sub, ic) in enumerate(eng):
     d.node(30 + i * (QW + 20), 479, t, sub, "proc", w=QW, h=70, icon=ic)
 d.group(16, 558, GX1 - 2, 100, "Around it", "plain")
 aro = [
-    ("Orchestration — Airflow", "schedules every step", "orch", "airflow"),
-    ("Governance — Unity Catalog", "grants by layer · as Terraform", "lake", "databricks"),
+    ("Orchestration: Airflow", "schedules every step", "orch", "airflow"),
+    ("Governance: Unity Catalog", "grants by layer · as Terraform", "lake", "databricks"),
     ("Quality", "dbt tests · freshness · WAP checks", "plain", "dbt"),
-    ("Catalog — OpenMetadata", "descriptions · lineage", "plain", "om"),
+    ("Catalog: OpenMetadata", "descriptions · lineage", "plain", "om"),
 ]
 for i, (t, sub, k, ic) in enumerate(aro):
     d.node(30 + i * (QW + 20), 592, t, sub, k, w=QW, h=52, icon=ic)
